@@ -2,7 +2,7 @@ import random
 import secrets
 from flask import Flask, jsonify, render_template, request
 from wordle import load_words, score, hard_mode_error
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 app = Flask(__name__)
 
@@ -40,7 +40,8 @@ def home():
 def new_game():
     data = request.get_json(silent=True) or {}
     daily = bool(data.get("daily"))
-    day = (date.today() - FIRST_DAY).days + 1 if daily else None
+    today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+    day = (today - FIRST_DAY).days + 1 if daily else None
     game = {
         "secret": (
             DAILY_ORDER[(day - 1) % len(DAILY_ORDER)]
