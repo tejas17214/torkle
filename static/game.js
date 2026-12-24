@@ -18,7 +18,7 @@ let grid = [];      // the colors of each guess this game
 let words = [];
 let day = null;
 let daily = true;
-try { daily = localStorage.getItem("tordle-mode") !== "practice"; } catch {}
+try { daily = localStorage.getItem("tordle-mode") !== "practice"; } catch { }
 const modeBtn = document.getElementById("mode-btn");
 const showMode = () => {
   modeBtn.setAttribute("aria-pressed", String(daily));
@@ -163,7 +163,7 @@ async function submit() {
 
     words.push(word);
     if (daily) {
-      try { localStorage.setItem("tordle-daily", JSON.stringify({ day, hard, guesses: words })); } catch {}
+      try { localStorage.setItem("tordle-daily", JSON.stringify({ day, hard, guesses: words })); } catch { }
     }
 
     if (data.status === "won") {
@@ -243,7 +243,7 @@ hardBtn.addEventListener("click", async (e) => {
     return;
   }
   hard = !hard;
-  try { localStorage.setItem("tordle-hard", hard ? "1" : "0"); } catch {}
+  try { localStorage.setItem("tordle-hard", hard ? "1" : "0"); } catch { }
   showHard();
   await newGame();
   say(hard ? "Hard mode on: Reuse every hint you find." : "Hard mode off.");
@@ -252,17 +252,35 @@ hardBtn.addEventListener("click", async (e) => {
 // Stats
 const statsDlg = document.getElementById("stats");
 
+// function loadStats() {
+//   const empty = { played: 0, wins: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] };
+//   try {
+//     return { ...empty, ...JSON.parse(localStorage.getItem("tordle-stats")) };
+//   } catch {
+//     return empty;
+//   }
+// }
+// const stats = loadStats();
+
+// function statsKey() {
+//   return daily ? "tordle-stats" : "tordle-stats-practice";
+// }
+
+function statsKey() {
+  return daily ? "tordle-stats-daily" : "tordle-stats-practice";
+}
+
 function loadStats() {
   const empty = { played: 0, wins: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] };
   try {
-    return { ...empty, ...JSON.parse(localStorage.getItem("tordle-stats")) };
+    return { ...empty, ...JSON.parse(localStorage.getItem(statsKey())) };
   } catch {
     return empty;
   }
 }
-const stats = loadStats();
 
 function recordResult(won, r) {
+  const stats = loadStats();
   stats.played += 1;
   if (won) {
     stats.wins += 1;
@@ -272,10 +290,14 @@ function recordResult(won, r) {
   } else {
     stats.streak = 0;
   }
-  try { localStorage.setItem("tordle-stats", JSON.stringify(stats)); } catch { }
+  try { localStorage.setItem(statsKey(), JSON.stringify(stats)); } catch { }
 }
 
+
+
 function showStats() {
+  const stats = loadStats();
+  document.getElementById("stats-title").textContent = daily ? "Daily statistics" : "Practice statistics";
   const pct = stats.played ? Math.round((100 * stats.wins) / stats.played) : 0;
   const items = [["Played", stats.played], ["Win %", pct], ["Streak", stats.streak], ["Best", stats.best]];
   document.getElementById("stats-summary").innerHTML = items
@@ -302,7 +324,7 @@ document.getElementById("theme-btn").addEventListener("click", (e) => {
   e.currentTarget.blur();
   const root = document.documentElement;
   root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-  try { localStorage.setItem("tordle-theme", root.dataset.theme); } catch {}
+  try { localStorage.setItem("tordle-theme", root.dataset.theme); } catch { }
 });
 
 // Share
@@ -331,7 +353,7 @@ modeBtn.addEventListener("click", async (e) => {
   e.currentTarget.blur();
   if (busy) return;
   daily = !daily;
-  try { localStorage.setItem("tordle-mode", daily ? "daily" : "practice"); } catch {}
+  try { localStorage.setItem("tordle-mode", daily ? "daily" : "practice"); } catch { }
   showMode();
   await newGame();
   if (!over) say(daily ? `Daily Torkle #${day}` : "Practice mode: Play as much as you like.");
