@@ -9,12 +9,12 @@ const REDUCE = false;
 const STEP = REDUCE ? 0 : 300;      // delay between tiles (ms)
 // one message for each number of guesses, 1 to 6
 const WIN_MESSAGES = [
-  "Terrific!",
-  "Outstanding!",
-  "Remarkable!",
-  "Keen thinking!",
-  "Lovely!",
-  "Eek!",
+  "Ken!",
+  "Amazing!",
+  "Superb!",
+  "Hit!",
+  "Vigorous!",
+  "Intense!",
 ];
 
 let gameId = null;
