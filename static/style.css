@@ -284,3 +284,6 @@ body {
   .actions { flex: 1; width: auto; min-width: 0; }
   .logo { width: 32px; height: 32px; }
 }
+
+/* stop double-tap zoom on phones; pinch-zoom still works */
+* { touch-action: manipulation; }
