@@ -7,6 +7,15 @@ const help = document.getElementById("help");
 const RANK = { absent: 1, present: 2, correct: 3 };
 const REDUCE = false;
 const STEP = REDUCE ? 0 : 300;      // delay between tiles (ms)
+// one message for each number of guesses, 1 to 6
+const WIN_MESSAGES = [
+  "Terrific!",
+  "Outstanding!",
+  "Remarkable!",
+  "Keen thinking!",
+  "Lovely!",
+  "Eek!",
+];
 
 let gameId = null;
 let row = 0;
@@ -36,7 +45,21 @@ const hardBtn = document.getElementById("hard-btn");
 const showHard = () => hardBtn.setAttribute("aria-pressed", String(hard));
 showHard();
 
+const hardHelp = document.getElementById("hard-help");
+document.getElementById("hard-close").addEventListener("click", () => hardHelp.close());
+hardHelp.addEventListener("click", (e) => { if (e.target === hardHelp) hardHelp.close(); });
+
 const say = (text) => { messageEl.textContent = text; };
+
+// show the result first, then "Come back tomorrow." (daily only)
+function sayResult(text) {
+  say(text);
+  if (!daily) return;
+  setTimeout(() => {
+    if (daily && over && messageEl.textContent === text) say("Come back tomorrow.");
+  }, 2500);
+}
+
 const tile = (r, c) => rows[r].children[c];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -133,8 +156,11 @@ async function newGame() {
     updateKeys(result, words[r]);
   });
 
-  if (data.status === "won") say("You got it! Come back tomorrow.");
-  else if (data.status === "lost") say(`The word was ${data.answer.toUpperCase()}. Come back tomorrow.`);
+  // if (data.status === "won") say("You got it! Come back tomorrow.");
+  // else if (data.status === "lost") say(`The word was ${data.answer.toUpperCase()}. Come back tomorrow.`);
+  // else say("");
+  if (data.status === "won") sayResult(WIN_MESSAGES[grid.length - 1]);
+  else if (data.status === "lost") sayResult(`The word was ${data.answer.toUpperCase()}.`);
   else say("");
 }
 
@@ -167,11 +193,11 @@ async function submit() {
     }
 
     if (data.status === "won") {
-      say("You got it!");
+      sayResult(WIN_MESSAGES[r]);
       over = true;
       celebrate(r);
     } else if (data.status === "lost") {
-      say(`Out of guesses. The word was ${data.answer.toUpperCase()}.`);
+      sayResult(`Out of guesses. The word was ${data.answer.toUpperCase()}.`);
       over = true;
     } else {
       row += 1;
@@ -211,7 +237,7 @@ document.getElementById("new-game").addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (help.open || statsDlg.open) return;
+  if (help.open || statsDlg.open || hardHelp.open) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Enter") { e.preventDefault(); press("enter"); }
@@ -247,6 +273,7 @@ hardBtn.addEventListener("click", async (e) => {
   showHard();
   await newGame();
   say(hard ? "Hard mode on: Reuse every hint you find." : "Hard mode off.");
+  if (hard) hardHelp.showModal();
 });
 
 // Stats
